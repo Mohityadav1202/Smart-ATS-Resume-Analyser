@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>SmartATS — AI Resume Analyzer &amp; ATS Score Checker</title>
+  <meta name="description" content="Get your ATS score, match percentage, missing skills, and AI-powered resume feedback instantly. No login required."/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+</head>
+<body>
+
+<!-- ══ NAV ════════════════════════════════════════════════ -->
+<nav>
+  <a class="nav-logo" href="/">
+    <div class="nav-logo-icon">🎯</div>
+    <div class="nav-logo-text">Smart<span>ATS</span></div>
+  </a>
+  <div class="nav-links">
+    <button class="nav-link" onclick="scrollToSection('upload-section')">Analyze</button>
+    <button class="nav-link" onclick="scrollToSection('humanize-section')">Humanize</button>
+    <button class="nav-link" onclick="scrollToSection('dashboard')">Dashboard</button>
+    <button class="nav-btn" onclick="scrollToSection('upload-section')">Get ATS Score →</button>
+  </div>
+</nav>
+
+<!-- ══ HERO ════════════════════════════════════════════════ -->
+<section class="hero">
+  <div class="hero-badge">✨ AI-Powered · Free · No Login</div>
+  <h1>Beat the ATS.<br><span>Land More Interviews.</span></h1>
+  <p>Upload your resume and job description to get an instant ATS score, skills gap analysis, and AI-powered suggestions.</p>
+  <div class="hero-stats">
+    <div class="hero-stat"><div class="hero-stat-num">98%</div><div class="hero-stat-label">Accuracy</div></div>
+    <div class="hero-stat"><div class="hero-stat-num">10+</div><div class="hero-stat-label">Checks Run</div></div>
+    <div class="hero-stat"><div class="hero-stat-num">Free</div><div class="hero-stat-label">Always</div></div>
+  </div>
+</section>
+
+<!-- ══ MAIN ════════════════════════════════════════════════ -->
+<main>
+<div class="container">
+<div class="main-layout">
+
+  <!-- ── LEFT: Input Panel ──────────────────────────────── -->
+  <div class="left-col">
+
+    <!-- Upload Card -->
+    <div class="card" id="upload-section">
+      <div class="card-title">
+        <div class="icon icon-green">📄</div>
+        Upload Resume
+        <span class="tag">Step 1</span>
+      </div>
+      <div class="drop-zone" id="drop-zone">
+        <input type="file" id="resume-file" accept=".pdf"/>
+        <div class="drop-icon">📎</div>
+        <div class="drop-label"><strong>Click to browse</strong> or drag &amp; drop</div>
+        <div class="drop-hint">PDF only · Max 10 MB</div>
+        <div class="file-chosen" id="file-chosen"></div>
+      </div>
+    </div>
+
+    <!-- Job Description Card -->
+    <div class="card">
+      <div class="card-title">
+        <div class="icon icon-blue">💼</div>
+        Job Description
+        <span class="tag">Step 2</span>
+      </div>
+      <label class="field-label" for="job-desc">Paste the full job posting</label>
+      <textarea id="job-desc" rows="8" placeholder="We are looking for a Python Developer with experience in Flask, REST APIs, Docker, AWS, and PostgreSQL. The ideal candidate should have strong problem-solving skills and 3+ years of experience…"></textarea>
+    </div>
+
+    <!-- Analysis Options -->
+    <div class="card">
+      <div class="card-title">
+        <div class="icon icon-yellow">⚙️</div>
+        Analysis Options
+      </div>
+      <div class="toggle-group">
+        <div class="toggle-row">
+          <div class="toggle-label">🔑 Keyword Analysis <small>Match JD keywords</small></div>
+          <label class="toggle"><input type="checkbox" id="opt-keywords" checked/><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-label">🛠️ Skills Gap Detection <small>Find missing skills</small></div>
+          <label class="toggle"><input type="checkbox" id="opt-skills" checked/><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-label">📋 Formatting Check <small>ATS-friendly structure</small></div>
+          <label class="toggle"><input type="checkbox" id="opt-format" checked/><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-label">🤖 AI Writing Detection <small>Detect generic phrases</small></div>
+          <label class="toggle"><input type="checkbox" id="opt-ai" checked/><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-label">💡 Smart Suggestions <small>Actionable feedback</small></div>
+          <label class="toggle"><input type="checkbox" id="opt-suggestions" checked/><span class="toggle-slider"></span></label>
+        </div>
+      </div>
+
+      <!-- Analyze Button -->
+      <button class="btn btn-primary btn-full btn-lg" id="analyze-btn" onclick="submitForm()">
+        🔍 Analyze My Resume
+      </button>
+      <div class="action-row" style="margin-top:10px;">
+        <button class="btn btn-ghost btn-sm" onclick="resetAll()">↺ Reset</button>
+        <div class="spinner" id="spinner"><div class="spin-ring"></div> Analyzing…</div>
+      </div>
+      <div class="error-banner" id="error-banner"></div>
+    </div>
+
+    <!-- Humanize Card -->
+    <div class="card" id="humanize-section">
+      <div class="card-title">
+        <div class="icon icon-orange">✍️</div>
+        Humanize Resume Text
+        <span class="tag" style="background:#fff2ec;color:var(--accent);">Optional</span>
+      </div>
+      <p style="font-size:0.8rem;color:var(--text2);margin-bottom:14px;">Paste robotic or AI-written sentences and get them rewritten in natural human tone.</p>
+      <label class="field-label" for="humanize-input">Paste resume paragraph</label>
+      <textarea id="humanize-input" rows="5" placeholder="e.g. Responsible for managing project deliverables and was involved in ensuring synergy across teams…"></textarea>
+      <div class="action-row">
+        <button class="btn btn-orange" id="humanize-btn" onclick="humanizeText()">✨ Humanize</button>
+        <button class="btn btn-ghost btn-sm" onclick="clearHumanize()">Clear</button>
+        <div class="spinner" id="humanize-spinner"><div class="spin-ring"></div></div>
+      </div>
+      <div id="humanize-result" style="display:none;margin-top:18px;">
+        <div class="diff-grid">
+          <div>
+            <div class="diff-label orig">⚠ Before</div>
+            <div class="diff-box orig" id="orig-box"></div>
+          </div>
+          <div>
+            <div class="diff-label hum">✅ After</div>
+            <div class="diff-box hum" id="hum-box"></div>
+            <button class="copy-btn" id="copy-btn">📋 Copy Result</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /left-col -->
+
+  <!-- ── RIGHT: Dashboard ───────────────────────────────── -->
+  <div class="right-col">
+
+    <!-- Placeholder state -->
+    <div id="placeholder-state" class="card" style="text-align:center;padding:60px 30px;">
+      <div style="font-size:3rem;margin-bottom:16px;">📊</div>
+      <div style="font-size:1.1rem;font-weight:700;color:var(--text);margin-bottom:8px;">Your Results Appear Here</div>
+      <p style="font-size:0.85rem;color:var(--text3);">Upload your resume and paste the job description, then click <strong>Analyze My Resume</strong> to see your ATS score, match percentage, missing skills, and AI feedback.</p>
+    </div>
+
+    <!-- Dashboard (hidden until analysis) -->
+    <div id="dashboard">
+
+      <!-- Score Hero -->
+      <div class="dash-header">
+        <div class="dash-header-title">Overall ATS Score</div>
+        <div class="dash-score" id="ats-score-display">—</div>
+        <div class="dash-score-sub">out of 100 · <span id="score-grade">—</span></div>
+        <div class="dash-pills">
+          <div class="dash-pill" id="pill-match">Match: —%</div>
+          <div class="dash-pill" id="pill-ai">AI Writing: —</div>
+          <div class="dash-pill" id="pill-skills">Skills: —</div>
+        </div>
+      </div>
+
+      <!-- Metric Cards -->
+      <div class="metric-grid">
+        <div class="metric-card">
+          <div class="metric-val m-green" id="m-match">—%</div>
+          <div class="metric-label">JD Match</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val m-blue" id="m-skills-found">—</div>
+          <div class="metric-label">Skills Found</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val m-orange" id="m-missing">—</div>
+          <div class="metric-label">Missing Skills</div>
+        </div>
+      </div>
+
+      <!-- Tabs for sections -->
+      <div class="card">
+        <div class="tab-bar" id="tab-bar">
+          <button class="tab-btn active" data-tab="breakdown">📊 Breakdown</button>
+          <button class="tab-btn" data-tab="skills">🛠 Skills</button>
+          <button class="tab-btn" data-tab="suggestions">💡 Tips</button>
+          <button class="tab-btn" data-tab="ai">🤖 AI Check</button>
+        </div>
+
+        <!-- Tab: Breakdown -->
+        <div class="tab-panel" id="tab-breakdown">
+          <div class="progress-wrap">
+            <div class="progress-info">
+              <span class="progress-name">🔑 Keyword Match</span>
+              <span class="progress-val m-green" id="val-kw">0/40</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill fill-green" id="bar-kw" style="width:0%"></div></div>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-info">
+              <span class="progress-name">🛠️ Skills Match</span>
+              <span class="progress-val m-blue" id="val-sk">0/30</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill fill-blue" id="bar-sk" style="width:0%"></div></div>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-info">
+              <span class="progress-name">📋 Formatting</span>
+              <span class="progress-val m-orange" id="val-fmt">0/30</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill fill-orange" id="bar-fmt" style="width:0%"></div></div>
+          </div>
+          <div class="section-divider"></div>
+          <div class="card-title" style="font-size:0.82rem;margin-bottom:10px;"><div class="icon icon-yellow">⚠️</div> Formatting Issues</div>
+          <div id="fmt-issues"></div>
+        </div>
+
+        <!-- Tab: Skills -->
+        <div class="tab-panel" id="tab-skills" style="display:none;">
+          <div style="margin-bottom:18px;">
+            <div class="card-title" style="font-size:0.82rem;margin-bottom:10px;"><div class="icon icon-green">✅</div> Skills in Your Resume</div>
+            <div class="chip-list" id="resume-skills"><span class="empty-state">Run analysis first</span></div>
+          </div>
+          <div class="section-divider"></div>
+          <div>
+            <div class="card-title" style="font-size:0.82rem;margin-bottom:10px;"><div class="icon" style="background:var(--danger-light)">❌</div> Missing Skills (from JD)</div>
+            <div class="chip-list" id="missing-skills"><span class="empty-state">Run analysis first</span></div>
+          </div>
+        </div>
+
+        <!-- Tab: Suggestions -->
+        <div class="tab-panel" id="tab-suggestions" style="display:none;">
+          <div id="suggestions-list"></div>
+        </div>
+
+        <!-- Tab: AI Detection -->
+        <div class="tab-panel" id="tab-ai" style="display:none;">
+          <div style="margin-bottom:14px;">
+            <div style="font-size:0.78rem;color:var(--text3);margin-bottom:6px;font-weight:600;">AI WRITING LIKELIHOOD</div>
+            <div id="ai-badge-main" class="ai-badge Low">Low</div>
+          </div>
+          <div style="font-size:0.8rem;color:var(--text2);margin-bottom:10px;font-weight:500;">Flagged generic phrases:</div>
+          <div id="flagged-phrases" style="margin-bottom:12px;"></div>
+          <div id="ai-notes" style="font-size:0.78rem;color:var(--text3);line-height:1.7;"></div>
+        </div>
+
+      </div><!-- /card with tabs -->
+
+    </div><!-- /#dashboard -->
+  </div><!-- /right-col -->
+
+</div><!-- /main-layout -->
+</div><!-- /container -->
+</main>
+
+<!-- ══ FOOTER ════════════════════════════════════════════ -->
+<footer>
+  Built with ❤️ · <span>SmartATS Analyzer</span> · Free forever · No data stored
+</footer>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
